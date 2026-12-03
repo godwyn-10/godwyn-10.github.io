@@ -469,6 +469,35 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 .gv-logo.gv-big { height: 5.4rem; }
 .gv-logo.gv-foot { height: 3.6rem; --mark: #D4A84F; margin-bottom: .8rem; }
 /* ===== Ebooks page: the architect's drafting table ===== */
+/* ---------- C9 offer (Wellness) ---------- */
+#c9 { scroll-margin-top: 6.5rem; }
+.c9-grid { display: grid; gap: 1.25rem; }
+@media (min-width: 52rem) { .c9-grid { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.c9-price { display: grid; gap: .15rem; background: var(--deep); color: #fff; border-radius: .9rem; padding: 1rem 1.2rem; }
+.c9-price .lbl { font: 700 .78rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.c9-price .amt { font: 400 clamp(1.9rem, 8vw, 2.6rem) var(--font-serif, "Marcellus", serif); line-height: 1.1; }
+.c9-price .sub { font-size: .9rem; opacity: .9; }
+.c9-cta { width: 100%; font-size: 1rem; }
+.c9-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.c9-img { width: 100%; height: auto; border-radius: .9rem; border: 1px solid var(--line); }
+.c9-form { display: grid; gap: .95rem; }
+.c9-form label, .c9-form legend { font-weight: 700; font-size: .95rem; padding: 0; }
+.c9-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .45rem; min-width: 0; }
+.c9-form input[type=text], .c9-form input[type=number], .c9-form select, .c9-form textarea {
+  width: 100%; font: 400 1rem var(--font-body); color: var(--ink); background: #fff; border: 1.5px solid var(--line);
+  border-radius: .6rem; padding: .65rem .75rem; min-height: 2.9rem; }
+.c9-form textarea { min-height: 3.4rem; resize: vertical; }
+.c9-form input:focus, .c9-form select:focus, .c9-form textarea:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+.c9-opt { font-weight: 400 !important; color: var(--muted); font-size: .85rem; }
+.c9-check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400 !important; font-size: .9rem !important; line-height: 1.4; }
+.c9-check input { margin-top: .2rem; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--emerald); }
+.c9-err { color: #8a1c1c; font-size: .9rem; font-weight: 600; margin: 0; }
+.c9-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.c9-done { display: grid; gap: .7rem; }
+.c9-ref { font: 700 1.5rem var(--font-ui); letter-spacing: .08em; color: var(--deep); }
+.c9-msg { width: 100%; font: 400 .9rem var(--font-body); background: #fff; border: 1px solid var(--line); border-radius: .6rem; padding: .6rem .7rem; min-height: 9rem; }
+.c9-form .btn[disabled] { opacity: .6; cursor: progress; }
+
 #eb-shop, #eb-how, #eb-cart { scroll-margin-top: 8rem; }
 
 /* hero */
@@ -811,6 +840,53 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     </div>
   </div></div>
   <div class="band"></div>
+  <div class="wrap sec" id="c9">
+    <div class="c9-grid">
+      <div class="stack">
+        <p class="eyebrow"><span class="en">C9 program</span><span class="sw">Programu ya C9</span></p>
+        <h2><span class="en">C9: learn how the program works</span><span class="sw">C9: jifunze jinsi programu inavyofanya kazi</span></h2>
+        <p><span class="en">C9 is a weight-management program from Forever Living. I explain how it works and answer your questions before you decide anything.</span><span class="sw">C9 ni programu ya kudhibiti uzito inayotolewa na Forever Living. Nakueleza jinsi inavyofanya kazi na kukujibu maswali yako kabla hujaamua chochote.</span></p>
+        <a class="btn btn-wa c9-cta" data-wa="c9" href="#"><span class="en">Ask about C9 on WhatsApp</span><span class="sw">Uliza kuhusu C9 kwa WhatsApp</span></a>
+        <div id="c9-includes" hidden>
+          <h3 class="subhead"><span class="en">What is in the program</span><span class="sw">Kilichomo kwenye programu</span></h3>
+          <ul class="c9-list" id="c9-includes-list"></ul>
+        </div>
+        <img class="c9-img" id="c9-img" alt="C9" loading="lazy" decoding="async" hidden>
+        <p class="small"><span class="en">I handle questions, orders, payments and delivery myself here in Dar es Salaam. Forever products are nutritional, not medicine. Results differ from person to person.</span><span class="sw">Ninapokea maswali, maagizo na malipo, na kufikisha bidhaa mwenyewe hapa Dar es Salaam. Bidhaa za Forever ni za lishe, si dawa. Matokeo hutofautiana kati ya mtu na mtu.</span></p>
+      </div>
+      <div class="stack">
+        <form class="card c9-form" id="c9-form" novalidate hidden>
+          <h3><span class="en">Answer a few questions</span><span class="sw">Nijibu maswali machache</span></h3>
+          <p class="small" style="margin:0"><span class="en">Answer a few questions so I can guide you based on your goal.</span><span class="sw">Nijibu maswali machache ili nikuelekeze kulingana na lengo lako.</span></p>
+          <div><label for="c9-name"><span class="en">What's your name?</span><span class="sw">Unaitwa nani?</span></label><input type="text" id="c9-name" maxlength="40" autocomplete="given-name" required></div>
+          <div><label for="c9-goal"><span class="en">What is your main goal?</span><span class="sw">Lengo lako kuu ni lipi?</span></label>
+            <select id="c9-goal" required>
+              <option value="" data-en="Choose" data-sw="Chagua">Choose</option><option value="weight" data-en="Weight loss" data-sw="Kupunguza uzito">Weight loss</option><option value="habits" data-en="Better eating habits" data-sw="Kuboresha mazoea ya kula">Better eating habits</option><option value="learn" data-en="Learning about C9" data-sw="Kujua zaidi kuhusu C9">Learning about C9</option><option value="other" data-en="Other" data-sw="Lingine">Other</option>
+            </select></div>
+          <div id="c9-kilos-box" hidden><label for="c9-kilos"><span class="en">How many kilos would you like to lose?</span><span class="sw">Ungependa kupunguza kilo ngapi?</span> <span class="c9-opt"><span class="en">(optional)</span><span class="sw">(si lazima)</span></span></label>
+            <input type="number" id="c9-kilos" inputmode="numeric" min="1" max="100" step="1">
+            <label class="c9-check" for="c9-kilos-unk"><input type="checkbox" id="c9-kilos-unk"> <span class="en">I don't know yet</span><span class="sw">Bado sijajua</span></label></div>
+          <div><label for="c9-ch"><span class="en">What is your biggest challenge right now?</span><span class="sw">Changamoto yako kubwa kwa sasa ni ipi?</span> <span class="c9-opt"><span class="en">(optional)</span><span class="sw">(si lazima)</span></span></label>
+            <select id="c9-ch"><option value="" data-en="Choose" data-sw="Chagua">Choose</option><option value="planning" data-en="Finding time to plan meals" data-sw="Kukosa muda wa kupanga milo">Finding time to plan meals</option><option value="consistency" data-en="Staying consistent" data-sw="Kuendelea kwa uthabiti">Staying consistent</option><option value="choosing" data-en="Choosing what to eat" data-sw="Kuchagua nini cha kula">Choosing what to eat</option><option value="other" data-en="Other" data-sw="Nyingine">Other</option></select>
+            <textarea id="c9-chn" maxlength="200" rows="2" data-ph-en="Short note (optional)" data-ph-sw="Maelezo mafupi (si lazima)" placeholder="Short note (optional)" style="margin-top:.45rem"></textarea></div>
+          <div><label for="c9-q"><span class="en">What would you like to know about C9?</span><span class="sw">Ungependa kujua nini kuhusu C9?</span> <span class="c9-opt"><span class="en">(optional)</span><span class="sw">(si lazima)</span></span></label><textarea id="c9-q" maxlength="300" rows="2"></textarea></div>
+          <div class="c9-hp" aria-hidden="true"><label>Website <input type="text" id="c9-hp" tabindex="-1" autocomplete="off"></label></div>
+          <p class="small" style="margin:0"><span class="en">Godwin will privately receive your answers so he can reply to you. You won't be asked for a phone number or medical history. Before sending, you can read and edit the WhatsApp message.</span><span class="sw">Majibu yako yatamfikia Godwin pekee ili akujibu. Hutaulizwa namba ya simu wala historia ya afya. Kabla ya kutuma, utaweza kusoma ujumbe wa WhatsApp na kuuhariri.</span></p>
+          <label class="c9-check" for="c9-consent"><input type="checkbox" id="c9-consent"> <span class="en">I understand and agree that Godwin may save my answers to reply to my question.</span><span class="sw">Naelewa na nakubali majibu yangu yahifadhiwe na Godwin ili ajibu swali langu.</span></label>
+          <p class="c9-err" id="c9-err" role="alert" hidden></p>
+          <button class="btn btn-wa" type="submit" id="c9-submit"><span class="en">Save my answers and open WhatsApp</span><span class="sw">Hifadhi majibu na ufungue WhatsApp</span></button>
+        </form>
+        <div class="card c9-done" id="c9-done" hidden aria-live="polite">
+          <h3><span class="en">Your answers are saved</span><span class="sw">Majibu yamehifadhiwa</span></h3>
+          <p style="margin:0"><span class="en">Your reference:</span><span class="sw">Kumbukumbu yako:</span> <span class="c9-ref" id="c9-ref"></span></p>
+          <p class="small" style="margin:0"><span class="en">This message has not been sent yet. Tap the WhatsApp button, then press send.</span><span class="sw">Ujumbe huu bado haujatumwa. Gusa kitufe cha WhatsApp, kisha ubonyeze tuma.</span></p>
+          <textarea class="c9-msg" id="c9-msg" readonly aria-label="WhatsApp"></textarea>
+          <a class="btn btn-wa" id="c9-open" href="#" target="_blank" rel="noopener"><span class="en">Open WhatsApp again</span><span class="sw">Fungua WhatsApp tena</span></a>
+          <button class="btn btn-line" type="button" id="c9-copy"><span class="en">Copy message</span><span class="sw">Nakili ujumbe</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="wrap sec">
     <div class="split">
       <div class="card ytcard"><h3><span class="en">Watch on YouTube</span><span class="sw">Tazama YouTube</span></h3><p class="en">Practical wellness education and the habits I'm working on, on my YouTube channel.</p><p class="sw">Elimu ya vitendo ya afya na mazoea ninayojenga, kwenye chaneli yangu ya YouTube.</p><div class="btns" data-yt="wellness"></div></div>
@@ -850,8 +926,8 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
   <div class="wrap sec">
     <div class="stack">
       <h2><span class="en">About the products</span><span class="sw">Kuhusu bidhaa</span></h2>
-      <p class="en">I'm an Independent Forever Business Owner. Forever's nutritional and cosmetic products are not medicine. I don't list products or prices on this website.</p>
-      <p class="sw">Mimi ni Mmiliki Huru wa Biashara ya Forever. Bidhaa za lishe na vipodozi za Forever si dawa. Sitaji bidhaa wala bei kwenye tovuti hii.</p>
+      <p class="en">I'm an Independent Forever Business Owner. Forever's nutritional and cosmetic products are not medicine. I don't list product prices on this website.</p>
+      <p class="sw">Mimi ni Mmiliki Huru wa Biashara ya Forever. Bidhaa za lishe na vipodozi za Forever si dawa. Sitaji bei za bidhaa kwenye tovuti hii.</p>
       <div class="scards two">
         <div class="scard c-emerald"><h4><span class="en">In Tanzania</span><span class="sw">Tanzania</span></h4><p class="en">Message me on WhatsApp. I'll share the official product information, help you think about what suits you, and we'll continue from there.</p><p class="sw">Nitumie ujumbe WhatsApp. Nitakushirikisha taarifa rasmi za bidhaa, nikusaidie kufikiria kinachokufaa, kisha tuendelee kutoka hapo.</p><div class="btns"><a class="btn btn-wa" data-wa="wellness" href="#"><span class="en">Ask me about products</span><span class="sw">Niulize kuhusu bidhaa</span></a></div></div>
         <div class="scard c-deep"><h4><span class="en">Outside Tanzania</span><span class="sw">Nje ya Tanzania</span></h4><p class="en">You can order on Forever's official website. The link opens my Forever shop, so your order is recorded under my Forever Business Owner ID: 255-200-047-053.</p><p class="sw">Unaweza kuagiza kwenye tovuti rasmi ya Forever. Kiungo kinafungua duka langu la Forever, hivyo agizo lako linarekodiwa chini ya Kitambulisho changu cha Mmiliki wa Biashara ya Forever: 255-200-047-053.</p><div class="btns"><a class="btn btn-white" href="https://255200047053.fbo.foreverliving.com" target="_blank" rel="noopener"><span class="en">Order from my Forever shop &rarr;</span><span class="sw">Agiza kwenye duka langu la Forever &rarr;</span></a></div></div>
@@ -1395,6 +1471,8 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
         <p class="en">This website does not collect or store your contact details. It has no sign-up forms and no database. When you tap a WhatsApp button, you start a chat with me on WhatsApp. I can then see your WhatsApp number and the messages you send, and I use them only to reply to you and to share the information you asked for.</p>
         <p class="sw">Tovuti hii haikusanyi wala kuhifadhi taarifa zako za mawasiliano. Haina fomu za kujisajili wala hifadhidata. Ukibofya kitufe cha WhatsApp, unaanzisha mazungumzo nami kwenye WhatsApp. Kisha naweza kuona namba yako ya WhatsApp na ujumbe unaonitumia, na ninavitumia tu kukujibu na kukushirikisha taarifa uliyoomba.</p>
         <p class="en">If you order an ebook, you send me your selection on WhatsApp and I reply with payment and delivery details. This website does not take payments. Your ebook cart is kept only in your own browser on your device and is not sent to any server. I do not sell, rent or share your details with third parties. You can ask me to stop contacting you, or to delete our chat from my phone, at any time. WhatsApp has its own privacy policy, which applies to your use of WhatsApp.</p>
+        <p class="en">C9 enquiry form: if you use the questions form in the Wellness section, I save your first name, your answers (goal, optional target, main challenge, optional question) and the gym code from the flyer you scanned, only so I can reply to you and, where a partner gym referred you, keep a record for that partnership. I do not ask for your phone number or medical history. Only I can read these answers. The gym never sees your name or answers. To count visits, the site records an anonymous "visit" with the gym code only, without your name or device details. You can ask me to delete your answers at any time.</p>
+        <p class="sw">Fomu ya maswali ya C9: ukitumia fomu hii kwenye sehemu ya Afya, ninahifadhi jina lako la kwanza, majibu yako (lengo, kilo unazolenga kama umeandika, changamoto kuu, swali lako) na msimbo wa gym kwenye flyer uliyoskani, ili tu nikujibu na, kama ulielekezwa na gym mshirika, kutunza kumbukumbu ya ushirikiano huo. Sikuulizi namba ya simu wala historia ya afya. Ni mimi pekee ninayeweza kusoma majibu haya. Gym haioni jina lako wala majibu yako. Ili kuhesabu wageni, tovuti inarekodi "ziara" bila jina lako wala taarifa za kifaa chako, ikiwa na msimbo wa gym tu. Unaweza kuniomba nifute majibu yako wakati wowote.</p>
         <p class="sw">Ukiagiza kitabu pepe, unanitumia orodha yako kupitia WhatsApp nami nakujibu na maelezo ya malipo na kupokea. Tovuti hii haipokei malipo. Kikapu chako cha vitabu pepe kinahifadhiwa kwenye kivinjari chako mwenyewe, kwenye kifaa chako, na hakitumwi kwenye seva yoyote. Siuzi, sikodishi wala sishiriki taarifa zako na watu wengine. Unaweza kuniomba niache kuwasiliana nawe, au nifute mazungumzo yetu kwenye simu yangu, wakati wowote. WhatsApp ina sera yake ya faragha, inayohusu matumizi yako ya WhatsApp.</p>
       </div>
     </div>
@@ -1515,6 +1593,50 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     train: { en: "Hi Godwin, I'd like to join your training and mentoring. [B-TRAIN]", sw: "Habari Godwin, ningependa kujiunga na mafunzo na ushauri wako. [B-TRAIN]" },
     general: { en: "Hi Godwin, I found your website and I'd like to chat. [G-WEB]", sw: "Habari Godwin, nimeipata tovuti yako na ningependa kuongea nawe. [G-WEB]" }
   };
+
+  /* ---------- C9 gym referral pilot ----------
+     PARTNERS: permanent gym code -> display name. Leave the name "" until the gym is confirmed.
+     To add a gym run: python3 gym-pilot/tools/add_gym.py G003 "Gym name"   */
+  var PARTNERS = {
+    G001: "",
+    G002: ""
+  };
+  /* Backend (Supabase). Both values are PUBLIC by design (the publishable/anon key). Leave empty until you have
+     created the project: with these empty the questions form stays hidden and only the WhatsApp button is shown. */
+  var BACKEND = { url: "https://gkcfabiblezttsbiracn.supabase.co", key: "sb_publishable_j7h2bRFhR_ikhQ8631DevQ_c8-kP8MI" };
+  /* Verified C9 details. The section shows only what is filled in here. */
+  var C9 = { includes: [], image: "" };
+  var attrib = { gym: "", deep: false };
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var g = (q.get("gym") || "").trim().toUpperCase();
+    attrib.gym = Object.prototype.hasOwnProperty.call(PARTNERS, g) ? g : "";
+    attrib.deep = (q.get("offer") || "").toLowerCase() === "c9" || !!attrib.gym;
+  })();
+  var pendingDeep = attrib.deep;
+  var leadRef = "";                     // reference saved by the server when the visitor taps WhatsApp
+  var c9Key = null;                   // one random key per page visit: makes retries and double taps safe
+  function c9Uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var a = new Uint8Array(16); crypto.getRandomValues(a); a[6] = (a[6] & 15) | 64; a[8] = (a[8] & 63) | 128;
+    var h = Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  function getPageKey() { return c9Key || (c9Key = c9Uuid()); }
+  function c9T(en, sw) { return lang === "sw" ? sw : en; }
+  function c9Intro() {
+    var sw = lang === "sw", n = PARTNERS[attrib.gym] || "";
+    if (!attrib.gym) return (sw ? "Habari Godwin, ningependa kujua zaidi kuhusu C9." : "Hi Godwin, I'd like to know more about C9.") + (leadRef ? " Ref: " + leadRef : "");
+    var ref = leadRef ? leadRef + " (" + attrib.gym + ")" : attrib.gym;
+    return sw ? "Habari Godwin, nimeona flyer yako kwenye gym" + (n ? " ya " + n : "") + ". Ningependa kujua zaidi kuhusu C9. Ref: " + ref
+              : "Hi Godwin, I saw your flyer at the gym" + (n ? " (" + n + ")" : "") + ". I'd like to know more about C9. Ref: " + ref;
+  }
+  function c9Translate() {            // texts that cannot use the en/sw spans: select options, placeholders
+    var sw = lang === "sw";
+    document.querySelectorAll("#c9 option[data-en]").forEach(function (o) { o.textContent = o.getAttribute(sw ? "data-sw" : "data-en"); });
+    document.querySelectorAll("#c9 [data-ph-en]").forEach(function (t) { t.placeholder = t.getAttribute(sw ? "data-ph-sw" : "data-ph-en"); });
+    var im = document.getElementById("c9-img"); if (im) im.alt = c9T("C9 program products", "Bidhaa za programu ya C9");
+  }
   var root = document.documentElement;
   var lang = "en";
   var currentCtx = "general";
@@ -1589,8 +1711,14 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 
   /* ---------- whatsapp ---------- */
   function applyWA() {
+    c9Translate();
     document.querySelectorAll("a[data-wa]").forEach(function (a) {
       var c = a.getAttribute("data-wa");
+      if (c === "c9") {
+        a.href = "https://wa.me/" + NUMBERS.wellness + "?text=" + encodeURIComponent(c9Intro());
+        a.target = "_blank"; a.rel = "noopener";
+        return;
+      }
       if (!MSG[c]) c = "general";
       var text = MSG[c][lang];
       a.href = "https://wa.me/" + NUMBERS[c] + "?text=" + encodeURIComponent(text);
@@ -1805,6 +1933,8 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
   var SUBS = { course: "training", quiz: "training", progress: "training", "eb-shop": "ebooks", "eb-how": "ebooks", "eb-cart": "ebooks" };
   function route() {
     var h = (location.hash || "").replace("#", "");
+    var deepNow = pendingDeep; pendingDeep = false;
+    if (deepNow && (h === "" || h === "wellness")) h = "wellness"; else deepNow = false;
     var sub = SUBS[h] ? h : null;
     if (sub) h = SUBS[h];
     if (VIEWS.indexOf(h) === -1) h = "home";
@@ -1822,8 +1952,147 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     applyWA();
     if (window.updateSlider) window.updateSlider();
     var target = sub ? document.getElementById(sub === "progress" ? "progress-sec" : sub) : null;
-    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    if (deepNow) showC9(); else if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
   }
+
+  /* ---------- C9: scroll into view, tracking, questions form ---------- */
+  function c9Fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function showC9() {
+    var moved = false;
+    function stop() { moved = true; }
+    ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, stop, { once: true, passive: true }); });
+    try { history.scrollRestoration = "manual"; } catch (e) {}
+    function go() {
+      if (moved) return;
+      var el = document.getElementById("c9"), hd = document.querySelector(".top");
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + window.pageYOffset - (hd ? hd.offsetHeight : 0) - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+    }
+    go();
+    requestAnimationFrame(go);
+    window.addEventListener("load", go, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    setTimeout(go, 600);
+  }
+  function c9Post(fn, body) {
+    return fetch(BACKEND.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: BACKEND.key, Authorization: "Bearer " + BACKEND.key },
+      body: JSON.stringify(body)
+    });
+  }
+  var BACKEND_ON = !!(BACKEND.url && BACKEND.key);
+  function track(kind) {              // anonymous: only the event type and a validated gym code, nothing else
+    if (!BACKEND_ON) return;
+    try { c9Post("track_event", { p_kind: kind, p_gym: attrib.gym || null }).catch(function () {}); } catch (e) {}
+  }
+  (function initC9() {
+    var inc = document.getElementById("c9-includes");
+    if (C9.includes && C9.includes.length) {
+      document.getElementById("c9-includes-list").innerHTML = C9.includes.map(function (t) { return "<li>" + String(t).replace(/</g, "&lt;") + "</li>"; }).join("");
+      inc.hidden = false;
+    }
+    if (C9.image) { var im = document.getElementById("c9-img"); im.src = C9.image; im.hidden = false; }
+    function startLead() {            // never blocks WhatsApp for more than a few seconds
+      if (leadRef || !BACKEND_ON) return Promise.resolve();
+      return new Promise(function (resolve) {
+        var t = setTimeout(resolve, 3500);
+        c9Post("start_lead", { p_client_key: getPageKey(), p_gym: attrib.gym || null })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.ok && j.ref) { leadRef = j.ref; applyWA(); } })
+          .catch(function () {})
+          .then(function () { clearTimeout(t); resolve(); });
+      });
+    }
+    document.querySelectorAll('a[data-wa="c9"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (!BACKEND_ON) return;      // no backend yet: plain WhatsApp link with the gym code
+        e.preventDefault();
+        var w = null; try { w = window.open("", "_blank"); } catch (x) {}
+        startLead().then(function () {
+          var url = a.href;
+          if (w && !w.closed) w.location.href = url; else window.location.href = url;
+        });
+      });
+    });
+    if (attrib.deep) track("visit");
+
+    var form = document.getElementById("c9-form");
+    if (!BACKEND_ON) return;
+    form.hidden = false;
+    var goal = document.getElementById("c9-goal"), kbox = document.getElementById("c9-kilos-box"),
+        kin = document.getElementById("c9-kilos"), kunk = document.getElementById("c9-kilos-unk"),
+        err = document.getElementById("c9-err"), btn = document.getElementById("c9-submit"),
+        done = document.getElementById("c9-done"), busy = false, last = null;
+    goal.addEventListener("change", function () { kbox.hidden = goal.value !== "weight"; });
+    kunk.addEventListener("change", function () { kin.disabled = kunk.checked; if (kunk.checked) kin.value = ""; });
+    function showErr(m) { err.textContent = m; err.hidden = !m; }
+    var GOAL = { weight: ["Weight loss", "Kupunguza uzito"], habits: ["Better eating habits", "Kuboresha mazoea ya kula"], learn: ["Learning about C9", "Kujua zaidi kuhusu C9"], other: ["Other", "Lingine"] };
+    var CH = { planning: ["Finding time to plan meals", "Kukosa muda wa kupanga milo"], consistency: ["Staying consistent", "Kuendelea kwa uthabiti"], choosing: ["Choosing what to eat", "Kuchagua nini cha kula"], other: ["Other", "Nyingine"] };
+    function message(a, ref) {
+      var sw = lang === "sw", i = sw ? 1 : 0, L;
+      L = [sw ? "Habari Godwin, naitwa " + a.name + ". Ningependa kujua zaidi kuhusu C9." : "Hi Godwin, my name is " + a.name + ". I'd like to know more about C9.",
+           (sw ? "Lengo langu: " : "My goal: ") + GOAL[a.goal][i]];
+      if (a.goal === "weight" && a.kilos) L.push((sw ? "Kilo ninazolenga kupunguza: " : "Kilos I'd like to lose: ") + (a.kilos === "unknown" ? (sw ? "Bado sijajua" : "I don't know yet") : a.kilos));
+      var cl = sw ? "Changamoto yangu: " : "My challenge: ";
+      if (a.challenge) L.push(cl + CH[a.challenge][i] + (a.challenge_note ? " (" + a.challenge_note + ")" : ""));
+      else if (a.challenge_note) L.push(cl + a.challenge_note);
+      if (a.question) L.push((sw ? "Swali langu: " : "My question: ") + a.question);
+      if (attrib.gym) L.push("Gym: " + attrib.gym);
+      L.push((sw ? "Kumbukumbu: " : "Reference: ") + ref);
+      return L.join("\n");
+    }
+    function waUrl(t) { return "https://wa.me/" + NUMBERS.wellness + "?text=" + encodeURIComponent(t); }
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (busy) return;
+      showErr("");
+      var a = {
+        name: document.getElementById("c9-name").value.trim(),
+        goal: goal.value,
+        kilos: goal.value === "weight" ? (kunk.checked ? "unknown" : kin.value.trim()) : "",
+        challenge: document.getElementById("c9-ch").value,
+        challenge_note: document.getElementById("c9-chn").value.trim(),
+        question: document.getElementById("c9-q").value.trim()
+      };
+      if (!a.name) { showErr(c9T("Please enter your name.", "Tafadhali andika jina lako.")); document.getElementById("c9-name").focus(); return; }
+      if (!a.goal) { showErr(c9T("Please choose your main goal.", "Tafadhali chagua lengo lako kuu.")); goal.focus(); return; }
+      if (a.kilos && a.kilos !== "unknown" && !(/^\d{1,3}$/.test(a.kilos) && +a.kilos >= 1 && +a.kilos <= 100)) { showErr(c9T("Enter kilos between 1 and 100, or tick \"I don't know yet\".", "Andika kilo kati ya 1 na 100, au chagua \"Bado sijajua\".")); kin.focus(); return; }
+      if (!document.getElementById("c9-consent").checked) { showErr(c9T("Please agree before continuing.", "Tafadhali kubali kabla ya kuendelea.")); document.getElementById("c9-consent").focus(); return; }
+      busy = true; btn.disabled = true; btn.textContent = c9T("Saving...", "Inahifadhi..."); btn.setAttribute("data-state", "saving");
+      var clientKey = getPageKey();             // same key as the WhatsApp tap and on every retry: never a second lead
+      var body = { p: { client_key: clientKey, name: a.name, goal: a.goal, kilos: a.kilos || null, challenge: a.challenge || null,
+        challenge_note: a.challenge_note || null, question: a.question || null, gym: attrib.gym || null,
+        consent: true, website: document.getElementById("c9-hp").value } };
+      c9Post("submit_inquiry", body).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.j || !res.j.ok || !res.j.ref) throw new Error((res.j && res.j.error) || "save");
+          leadRef = res.j.ref; applyWA();
+          var text = message(a, res.j.ref), url = waUrl(text);
+          last = { text: text, url: url };
+          document.getElementById("c9-ref").textContent = res.j.ref;
+          document.getElementById("c9-msg").value = text;
+          document.getElementById("c9-open").href = url;
+          form.hidden = true; done.hidden = false;
+          done.scrollIntoView({ block: "center" });
+          try { window.open(url, "_blank", "noopener"); } catch (e) {}
+        })
+        .catch(function (e) {
+          showErr(e && e.message === "rate" ? c9T("Too many requests right now. Try again later, or use the WhatsApp button above.", "Maombi ni mengi sana kwa sasa. Jaribu tena baadaye, au tumia kitufe cha WhatsApp hapo juu.")
+                                             : c9T("Your answers were not saved. They are still here; press the button to try again.", "Majibu hayakuhifadhiwa. Majibu yako bado yapo hapa; bonyeza kitufe kujaribu tena."));
+          btn.textContent = c9T("Try again", "Jaribu tena"); btn.setAttribute("data-state", "retry");
+        })
+        .then(function () { busy = false; btn.disabled = false; if (btn.getAttribute("data-state") === "saving") { btn.setAttribute("data-state", ""); btn.innerHTML = '<span class="en">Save my answers and open WhatsApp</span><span class="sw">Hifadhi majibu na ufungue WhatsApp</span>'; } });
+    });
+    document.getElementById("c9-copy").addEventListener("click", function () {
+      if (!last) return;
+      var ta = document.getElementById("c9-msg"), me = this;
+      function ok() { me.textContent = c9T("Copied", "Imenakiliwa"); setTimeout(function () { me.innerHTML = '<span class="en">Copy message</span><span class="sw">Nakili ujumbe</span>'; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(last.text).then(ok, function () { ta.select(); document.execCommand("copy"); ok(); });
+      else { ta.select(); document.execCommand("copy"); ok(); }
+    });
+  })();
   window.addEventListener("hashchange", route);
   renderEbooks();
 

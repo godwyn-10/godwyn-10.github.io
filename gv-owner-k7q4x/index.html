@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner dashboard</title>
+<style>
+:root { --deep:#064E3B; --em:#009B63; --gold:#D4A84F; --bg:#F7F4EA; --line:#D9C79B; --ink:#111; --muted:#4d4b42; --bad:#8a1c1c; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+header { background:var(--deep); color:#fff; padding:.7rem 1rem; display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+header h1 { font-size:1.05rem; margin:0; }
+main { max-width:72rem; margin:0 auto; padding:1rem; }
+nav { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:1rem; }
+nav button, .btn { font:inherit; font-weight:600; border:1.5px solid var(--deep); background:#fff; color:var(--deep); border-radius:.5rem; padding:.5rem .8rem; cursor:pointer; }
+nav button[aria-pressed=true], .btn.pri { background:var(--deep); color:#fff; }
+.btn.go { background:var(--em); border-color:var(--em); color:#fff; }
+.btn.bad { border-color:var(--bad); color:var(--bad); }
+.btn[disabled] { opacity:.5; cursor:not-allowed; }
+.card { background:#fff; border:1px solid var(--line); border-radius:.7rem; padding:1rem; margin-bottom:1rem; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:end; }
+label { display:grid; gap:.2rem; font-size:.85rem; font-weight:600; }
+input, select, textarea { font:inherit; padding:.45rem .55rem; border:1.5px solid var(--line); border-radius:.45rem; background:#fff; min-width:0; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { text-align:left; padding:.45rem .5rem; border-bottom:1px solid #eee; vertical-align:top; }
+th { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.scroll { overflow-x:auto; }
+.li { display:flex; gap:.5rem; padding:.55rem .4rem; border-bottom:1px solid #eee; cursor:pointer; flex-wrap:wrap; align-items:baseline; }
+.li:hover, .li:focus { background:#faf3dc; outline:none; }
+.tag { font-size:.72rem; font-weight:700; padding:.1rem .45rem; border-radius:99px; background:#e8e2cc; color:#333; }
+.tag.new { background:#d9efe4; color:#064E3B; } .tag.warn { background:#fde3e3; color:var(--bad); } .tag.ok { background:#d9efe4; } .tag.bought { background:var(--gold); }
+.muted { color:var(--muted); font-size:.85rem; }
+.err { color:var(--bad); font-weight:600; } .okm { color:var(--deep); font-weight:600; }
+dl { display:grid; grid-template-columns:max-content 1fr; gap:.25rem .8rem; margin:.5rem 0; } dt { font-weight:700; } dd { margin:0; white-space:pre-wrap; }
+#login { max-width:24rem; margin:3rem auto; }
+.hide { display:none !important; }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; justify-content:center; align-items:flex-start; overflow:auto; padding:1rem; z-index:10; }
+.modal > div { background:var(--bg); border-radius:.8rem; max-width:44rem; width:100%; padding:1rem; }
+.hist { font-size:.82rem; color:var(--muted); max-height:10rem; overflow:auto; }
+</style>
+</head>
+<body>
+<!-- Public values only (these are NOT secrets): fill in after creating the Supabase project. Never put a service_role key here. -->
+<script>window.ADMIN_CONFIG = { url: "https://gkcfabiblezttsbiracn.supabase.co", key: "sb_publishable_j7h2bRFhR_ikhQ8631DevQ_c8-kP8MI" };</script>
+
+<div id="login" class="card hide">
+  <h1 style="margin-top:0">Owner sign-in</h1>
+  <p class="muted">Only the owner account can read inquiries or payouts. Access is enforced by the database, not by this page.</p>
+  <form id="lf" class="row" style="display:grid">
+    <label>Email <input id="le" type="email" autocomplete="username" required></label>
+    <label>Password <input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit">Sign in</button>
+    <p id="lerr" class="err" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" class="hide">
+<header><h1>Gym referral dashboard</h1><span><span id="who" class="muted" style="color:#cfe"></span> <button class="btn" id="out">Sign out</button></span></header>
+<main>
+  <nav id="tabs">
+    <button data-t="inq" aria-pressed="true">Inquiries</button>
+    <button data-t="rep" aria-pressed="false">Monthly report &amp; payouts</button>
+    <button data-t="rev" aria-pressed="false">Needs review</button>
+    <button data-t="set" aria-pressed="false">Gyms &amp; settings</button>
+  </nav>
+  <p id="msg" role="status" class="okm"></p>
+
+  <section id="t-inq">
+    <div class="card"><div class="row">
+      <label>Gym <select id="f-gym"></select></label>
+      <label>Month <input id="f-month" type="month"></label>
+      <label>Status <select id="f-status"><option value="">All</option><option value="new">New inquiry</option><option value="contacted">Contacted</option><option value="bought">Bought</option><option value="closed">Closed</option></select></label>
+      <label>Search name or reference <input id="f-q" type="search" placeholder="Asha or C9-7K4M"></label>
+      <button class="btn pri" id="f-go">Apply</button><button class="btn" id="f-clear">Clear</button>
+    </div></div>
+    <div class="card"><details><summary><strong>Add customer from WhatsApp</strong> <span class="muted">(someone messaged you without a reference)</span></summary>
+      <form id="al-form" class="row" style="margin-top:.6rem">
+        <label>Gym <select id="al-gym"></select></label>
+        <label>Name <input id="al-name" maxlength="60" required></label>
+        <label>Note (optional) <input id="al-note" maxlength="200"></label>
+        <button class="btn go" type="submit">Add</button></form></details></div>
+    <div class="card" id="list"></div>
+  </section>
+
+  <section id="t-rep" class="hide">
+    <div class="card"><div class="row"><label>Month <input id="r-month" type="month"></label><button class="btn pri" id="r-go">Show</button>
+      <span class="muted">Africa/Dar_es_Salaam time. Visits and inquiries count in the month they happen; a sale counts in the month it is both paid and fulfilled.</span></div></div>
+    <div class="card scroll"><table id="r-table"></table></div>
+    <div class="card"><h3 style="margin-top:0">Record a payout to a gym</h3>
+      <form id="p-form" class="row">
+        <label>Gym <select id="p-gym" required></select></label>
+        <label>Amount (TSh) <input id="p-amt" type="number" min="1" step="1" required></label>
+        <label>Date paid <input id="p-date" type="date" required></label>
+        <label>Payment reference <input id="p-ref" required placeholder="e.g. M-Pesa code"></label>
+        <button class="btn go" type="submit">Record payout</button></form>
+      <p class="muted">Recording the same gym and reference twice is ignored. A balance carries over to the next month.</p>
+      <div class="scroll"><table id="p-table"></table></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Gym statement (no customer details)</h3>
+      <div class="row"><label>Gym <select id="s-gym"></select></label><button class="btn" id="s-csv">Download CSV for the selected month</button></div></div>
+  </section>
+
+  <section id="t-rev" class="hide"><div class="card" id="rev-list"></div></section>
+
+  <section id="t-set" class="hide">
+    <div class="card"><h3 style="margin-top:0">Referral fee per qualifying first order (TSh)</h3>
+      <form id="fee-form" class="row"><label>Amount <input id="fee" type="number" min="0" step="1" required></label><button class="btn pri" type="submit">Save</button></form>
+      <p class="muted">Kept only in the database. It is not in the website code.</p></div>
+    <div class="card"><h3 style="margin-top:0">Gyms</h3><div class="scroll"><table id="g-table"></table></div>
+      <form id="g-form" class="row" style="margin-top:.8rem"><label>Code <input id="g-code" pattern="G[0-9]{3,6}" placeholder="G003" required></label>
+        <label>Display name <input id="g-name"></label><label>Active <select id="g-act"><option value="true">Yes</option><option value="false">No</option></select></label>
+        <button class="btn pri" type="submit">Add / update</button></form>
+      <p class="muted">The gym code and name must also exist in the website's partner list (see handover) so the WhatsApp message can name the gym.</p></div>
+  </section>
+</main>
+</div>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true"><div id="detail"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.ADMIN_CONFIG || {}, URL_ = (CFG.url || "").replace(/\/$/, ""), KEY = CFG.key || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+  var SRC = { whatsapp: "WhatsApp tap", form: "Form", manual: "Added by you" };
+  var GOAL = { weight: "Anataka kupunguza uzito", habits: "Anataka kuboresha mazoea ya kula", learn: "Anataka kujua kuhusu C9", other: "Lengo lingine" };
+  var GOALN = { weight: "Kupunguza uzito", habits: "Kuboresha mazoea ya kula", learn: "Kujua zaidi kuhusu C9", other: "Lingine" };
+  var CH = { planning: "Kukosa muda wa kupanga milo", consistency: "Kuendelea kwa uthabiti", choosing: "Kuchagua nini cha kula", other: "Nyingine" };
+  var ST = { "new": "New inquiry", contacted: "Contacted", bought: "Bought", closed: "Closed" };
+  var session = null, gyms = [];
+
+  function loadSession() { try { session = JSON.parse(sessionStorage.getItem("gv-owner") || "null"); } catch (e) { session = null; } }
+  function saveSession(s) { session = s; try { sessionStorage.setItem("gv-owner", JSON.stringify(s)); } catch (e) {} }
+  function auth(path, body) { return fetch(URL_ + "/auth/v1/" + path, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error_description || j.msg || "Sign-in failed"); return j; }); }); }
+  function adopt(j) { saveSession({ token: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000, email: (j.user && j.user.email) || (session && session.email) || "" }); }
+  function ensureFresh() {
+    if (!session) return Promise.reject(new Error("signed out"));
+    if (Date.now() < session.exp) return Promise.resolve();
+    return auth("token?grant_type=refresh_token", { refresh_token: session.refresh }).then(adopt).catch(function () { showLogin(); throw new Error("signed out"); });
+  }
+  function rpc(fn, args) {
+    return ensureFresh().then(function () {
+      return fetch(URL_ + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.token, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
+    }).then(function (r) { return r.text().then(function (t) { var j = t ? JSON.parse(t) : null; if (!r.ok) throw new Error((j && (j.message || j.error)) || "Request failed"); return j; }); });
+  }
+  function note(t, bad) { var m = $("msg"); m.textContent = t || ""; m.className = bad ? "err" : "okm"; }
+  function fail(e) { note(e && e.message === "not allowed" ? "This account is not the owner." : (e && e.message) || "Something went wrong", true); }
+
+  function clearData() { ["list", "rev-list", "r-table", "p-table", "g-table", "detail"].forEach(function (k) { $(k).innerHTML = ""; }); $("modal").classList.add("hide"); gyms = []; note(""); }
+  function showLogin() { clearData(); $("app").classList.add("hide"); $("login").classList.remove("hide"); }
+  function showApp() { $("login").classList.add("hide"); $("app").classList.remove("hide"); $("who").textContent = session.email || ""; boot(); }
+  $("lf").addEventListener("submit", function (e) {
+    e.preventDefault(); $("lerr").textContent = "";
+    auth("token?grant_type=password", { email: $("le").value, password: $("lp").value }).then(function (j) { adopt(j); $("lp").value = ""; showApp(); })
+      .catch(function (x) { $("lerr").textContent = x.message; });
+  });
+  $("out").addEventListener("click", function () { try { sessionStorage.removeItem("gv-owner"); } catch (e) {} session = null; showLogin(); });
+
+  /* ----- helpers ----- */
+  function darMonth() { var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam", year: "numeric", month: "2-digit" }).formatToParts(new Date()); var y = p.find(function (x) { return x.type === "year"; }).value, m = p.find(function (x) { return x.type === "month"; }).value; return y + "-" + m; }
+  function darDay() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date()); }
+  function dt(s) { return s ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "medium", timeStyle: "short" }).format(new Date(s)) : ""; }
+  function gymName(c) { var g = gyms.filter(function (x) { return x.code === c; })[0]; return c ? c + (g && g.name ? " (" + g.name + ")" : "") : "Direct"; }
+  function fillGymSelects() {
+    var opts = gyms.map(function (g) { return '<option value="' + esc(g.code) + '">' + esc(gymName(g.code)) + "</option>"; }).join("");
+    $("f-gym").innerHTML = '<option value="">All gyms</option><option value="DIRECT">Direct</option>' + opts;
+    $("p-gym").innerHTML = opts; $("s-gym").innerHTML = opts; $("al-gym").innerHTML = '<option value="">Direct (no gym)</option>' + opts;
+  }
+  function boot() {
+    $("f-month").value = ""; $("r-month").value = darMonth(); $("p-date").value = darDay();
+    rpc("owner_overview").then(function (o) { gyms = o.gyms; $("fee").value = o.fee; fillGymSelects(); renderGymTable(); renderPayouts(o.payouts); loadList(); }).catch(fail);
+  }
+
+  /* ----- tabs ----- */
+  $("tabs").addEventListener("click", function (e) {
+    var t = e.target.getAttribute && e.target.getAttribute("data-t"); if (!t) return;
+    Array.prototype.forEach.call($("tabs").children, function (b) { b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); });
+    ["inq", "rep", "rev", "set"].forEach(function (k) { $("t-" + k).classList.toggle("hide", k !== t); });
+    note("");
+    if (t === "rep") loadReport(); if (t === "rev") loadReview(); if (t === "inq") loadList();
+  });
+
+  /* ----- inquiries ----- */
+  function loadList() {
+    rpc("owner_inquiries", { p_gym: $("f-gym").value || null, p_month: $("f-month").value ? $("f-month").value + "-01" : null, p_status: $("f-status").value || null, p_q: $("f-q").value.trim() || null })
+      .then(function (rows) {
+        $("list").innerHTML = rows.length ? rows.map(function (r) {
+          return '<div class="li" tabindex="0" data-id="' + esc(r.id) + '"><strong>' + esc(r.name || "(no name yet)") + "</strong> | " + esc(r.gym_code || "Direct") + " | " + esc(GOAL[r.goal] || (r.source === "manual" ? "Added from WhatsApp" : "Tapped WhatsApp, no answers yet")) + " | " +
+            '<span class="tag ' + esc(r.status) + '">' + esc(ST[r.status] || r.status) + "</span>" +
+            (r.message_confirmed_at ? ' <span class="tag ok">message received</span>' : ' <span class="tag">message not confirmed</span>') +
+            (r.review_flag ? ' <span class="tag warn">review</span>' : "") + ' <span class="muted">' + esc(r.ref) + " · " + esc(dt(r.created_at)) + "</span></div>";
+        }).join("") : '<p class="muted">No inquiries match.</p>';
+      }).catch(fail);
+  }
+  $("f-go").addEventListener("click", loadList);
+  $("f-clear").addEventListener("click", function () { $("f-gym").value = ""; $("f-month").value = ""; $("f-status").value = ""; $("f-q").value = ""; loadList(); });
+  $("f-q").addEventListener("keydown", function (e) { if (e.key === "Enter") loadList(); });
+  $("list").addEventListener("click", function (e) { var li = e.target.closest(".li"); if (li) openDetail(li.getAttribute("data-id")); });
+  $("list").addEventListener("keydown", function (e) { if (e.key === "Enter") { var li = e.target.closest(".li"); if (li) openDetail(li.getAttribute("data-id")); } });
+  $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeDetail(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDetail(); });
+  function closeDetail() { $("modal").classList.add("hide"); loadList(); }
+
+  function openDetail(id) {
+    rpc("owner_inquiry_detail", { p_id: id }).then(function (d) {
+      var i = d.inquiry, c = d.customer, h = "";
+      h += '<div class="row" style="justify-content:space-between"><h2 style="margin:.2rem 0">' + esc(i.name || "(no name yet)") + ' <span class="muted">' + esc(i.ref) + '</span></h2><button class="btn" id="d-close">Close</button></div>';
+      h += '<form id="d-name" class="row"><label>Name <input id="d-nameinp" maxlength="60" value="' + esc(i.name) + '"></label><button class="btn" type="submit">Save name</button><span class="muted">Source: ' + esc(SRC[i.source] || i.source) + "</span></form>";
+      h += '<p class="muted">' + esc(dt(i.created_at)) + " · Gym: " + esc(gymName(i.gym_code)) + ' · <span class="tag ' + esc(i.status) + '">' + esc(ST[i.status]) + "</span></p>";
+      h += "<dl><dt>Lengo</dt><dd>" + esc(i.goal ? (GOALN[i.goal] || i.goal) : "(not answered)") + "</dd>" + (i.kilos ? "<dt>Kilo</dt><dd>" + esc(i.kilos === "unknown" ? "Bado sijajua" : i.kilos) + "</dd>" : "") +
+           (i.challenge || i.challenge_note ? "<dt>Changamoto</dt><dd>" + esc((CH[i.challenge] || "") + (i.challenge_note ? " " + i.challenge_note : "")) + "</dd>" : "") +
+           (i.question ? "<dt>Swali</dt><dd>" + esc(i.question) + "</dd>" : "") + "</dl>";
+      h += '<div class="row"><button class="btn" data-a="msg">' + (i.message_confirmed_at ? "Un-mark message received" : "I received the WhatsApp message") + '</button>' +
+           (i.status === "new" ? '<button class="btn" data-a="st-contacted">Mark as contacted</button>' : "") +
+           (i.status !== "closed" && i.status !== "bought" ? '<button class="btn" data-a="st-closed">Close</button>' : "") + "</div>";
+      h += '<p class="muted">"Received" is only set when you confirm it. A saved inquiry whose WhatsApp message was never sent stays "not confirmed".</p><hr>';
+      h += "<h3>Customer</h3>";
+      if (c) { h += "<p><strong>" + esc(c.label) + '</strong> · credited gym: ' + esc(c.credited_gym || "none") + (c.review_flag ? ' <span class="tag warn">needs review: ' + esc(c.review_note) + "</span>" : "") + "</p>"; }
+      else {
+        h += '<p class="muted">Not linked yet. Names are never merged automatically; pick the customer yourself.</p><div class="row"><button class="btn" data-a="newcust">This is a new customer</button>';
+        if (d.similar.length) h += '<label>Or an existing customer with the same first name <select id="d-sim">' + d.similar.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.label) + " (" + esc(k.credited_gym || "no gym") + ")</option>"; }).join("") + '</select></label><button class="btn" data-a="linkcust">Link to this customer</button>';
+        h += "</div>";
+      }
+      h += "<h3>Orders</h3>";
+      (d.orders || []).forEach(function (o) {
+        var state = o.refunded_at ? "Refunded" : o.cancelled_at ? "Cancelled" : (o.paid_at && o.fulfilled_at) ? "Paid and fulfilled" : (o.paid_at ? "Paid, not fulfilled" : (o.fulfilled_at ? "Fulfilled, not paid" : "Awaiting payment"));
+        h += '<div class="card" style="margin:.4rem 0"><strong>' + esc(o.order_ref) + '</strong> · ' + esc(state) + '<div class="muted">Paid: ' + esc(dt(o.paid_at) || "no") + " · Fulfilled: " + esc(dt(o.fulfilled_at) || "no") + "</div>";
+        if (!o.cancelled_at && !o.refunded_at) {
+          h += '<div class="row" style="margin-top:.4rem" data-o="' + esc(o.id) + '">' +
+            (!(o.paid_at && o.fulfilled_at) ? '<button class="btn go" data-a="both">Confirm payment and delivery</button>' : "") +
+            (!o.paid_at ? '<button class="btn" data-a="paid">Confirm payment only</button>' : "") + (!o.fulfilled_at ? '<button class="btn" data-a="ful">Confirm delivery only</button>' : "") +
+            ((o.paid_at && o.fulfilled_at) ? '<button class="btn bad" data-a="refund">Record refund</button>' : '<button class="btn bad" data-a="cancel">Cancel order</button>') + "</div>";
+        }
+        h += "</div>";
+      });
+      h += '<form id="d-bought" class="row"><label>Order reference <input id="d-oref" required placeholder="e.g. ORD-0007"></label>' +
+           '<label><span><input type="checkbox" id="d-op"> Paid</span></label><label><span><input type="checkbox" id="d-of"> Delivered</span></label>' +
+           '<button class="btn go" type="submit">Mark as bought</button></form>';
+      h += '<p class="muted">Tick both boxes to confirm payment and delivery in one action. Repeating the same order reference never creates a second order or fee.</p>';
+      h += '<h3>History</h3><div class="hist">' + ((d.history || []).map(function (x) { return esc(dt(x.at)) + " — " + esc(x.action) + " " + esc(JSON.stringify(x.detail || {})); }).join("<br>") || "No changes yet.") + "</div>";
+      $("detail").innerHTML = h; $("modal").classList.remove("hide");
+      $("d-close").onclick = closeDetail;
+      function run(p) { return p.then(function () { note("Saved."); return openDetail(id); }).catch(fail); }
+      $("detail").onclick = function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute("data-a"); if (!a) return;
+        var oid = e.target.parentNode.getAttribute && e.target.parentNode.getAttribute("data-o");
+        if (a === "msg") run(rpc("owner_confirm_message", { p_id: id, p_received: !i.message_confirmed_at }));
+        else if (a === "st-contacted") run(rpc("owner_set_inquiry_status", { p_id: id, p_status: "contacted" }));
+        else if (a === "st-closed") run(rpc("owner_set_inquiry_status", { p_id: id, p_status: "closed" }));
+        else if (a === "newcust") run(rpc("owner_link_inquiry", { p_inquiry: id }));
+        else if (a === "linkcust") run(rpc("owner_link_inquiry", { p_inquiry: id, p_customer: $("d-sim").value }));
+        else if (a === "both") run(rpc("owner_confirm_order", { p_order: oid, p_paid: true, p_fulfilled: true }));
+        else if (a === "paid") run(rpc("owner_confirm_order", { p_order: oid, p_paid: true, p_fulfilled: false }));
+        else if (a === "ful") run(rpc("owner_confirm_order", { p_order: oid, p_paid: false, p_fulfilled: true }));
+        else if (a === "cancel") { if (confirm("Cancel this order?")) run(rpc("owner_cancel_order", { p_order: oid })); }
+        else if (a === "refund") { if (confirm("Record a refund for this order? If the gym was already paid this creates an adjustment.")) run(rpc("owner_refund_order", { p_order: oid })); }
+      };
+      $("d-name").onsubmit = function (e) { e.preventDefault(); run(rpc("owner_set_lead_name", { p_id: id, p_name: $("d-nameinp").value })); };
+      $("d-bought").onsubmit = function (e) {
+        e.preventDefault();
+        var both = $("d-op").checked && $("d-of").checked;
+        run(rpc("owner_mark_bought", { p_inquiry: id, p_order_ref: $("d-oref").value, p_customer: null, p_paid: $("d-op").checked, p_fulfilled: $("d-of").checked }));
+        return both;
+      };
+    }).catch(fail);
+  }
+
+  $("al-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    rpc("owner_add_lead", { p_gym: $("al-gym").value || null, p_name: $("al-name").value, p_note: $("al-note").value || null })
+      .then(function (id) { $("al-name").value = ""; $("al-note").value = ""; note("Added."); loadList(); openDetail(id); }).catch(fail);
+  });
+
+  /* ----- monthly report ----- */
+  function loadReport() {
+    var m = $("r-month").value || darMonth();
+    rpc("owner_gym_report", { p_month: m + "-01" }).then(function (rows) {
+      var t = '<tr><th>Gym</th><th class="n">QR-link visits</th><th class="n">WhatsApp taps</th><th class="n">Leads (WhatsApp taps and forms)</th><th class="n">Qualifying first purchases</th><th class="n">Commission earned</th><th class="n">Refund adjustments</th><th class="n">Amount paid</th><th class="n">Balance due</th><th>Review</th></tr>';
+      var tot = { v: 0, w: 0, i: 0, q: 0, e: 0, a: 0, p: 0, b: 0 };
+      rows.forEach(function (r) {
+        t += "<tr><td>" + esc(r.gym_code) + (r.gym_name ? " · " + esc(r.gym_name) : "") + '</td><td class="n">' + r.visits + '</td><td class="n">' + r.wa_taps + '</td><td class="n">' + r.inquiries + '</td><td class="n">' + r.qualifying +
+          '</td><td class="n">' + fmt(r.earned) + '</td><td class="n">' + fmt(r.adjustments) + '</td><td class="n">' + fmt(r.paid) + '</td><td class="n"><strong>' + fmt(r.balance_due) + "</strong></td><td>" + (r.held_for_review ? '<span class="tag warn">' + r.held_for_review + " held</span>" : "") + "</td></tr>";
+        tot.v += +r.visits; tot.w += +r.wa_taps; tot.i += +r.inquiries; tot.q += +r.qualifying; tot.e += +r.earned; tot.a += +r.adjustments; tot.p += +r.paid; tot.b += +r.balance_due;
+      });
+      t += '<tr><td><strong>Total</strong></td><td class="n">' + tot.v + '</td><td class="n">' + tot.w + '</td><td class="n">' + tot.i + '</td><td class="n">' + tot.q + '</td><td class="n">' + fmt(tot.e) + '</td><td class="n">' + fmt(tot.a) + '</td><td class="n">' + fmt(tot.p) + '</td><td class="n"><strong>' + fmt(tot.b) + "</strong></td><td></td></tr>";
+      $("r-table").innerHTML = t;
+    }).catch(fail);
+    rpc("owner_overview").then(function (o) { renderPayouts(o.payouts); }).catch(fail);
+  }
+  $("r-go").addEventListener("click", loadReport);
+  function renderPayouts(ps) { $("p-table").innerHTML = "<tr><th>Date</th><th>Gym</th><th>Reference</th><th class=n>Amount</th></tr>" + (ps || []).map(function (p) { return "<tr><td>" + esc(p.paid_on) + "</td><td>" + esc(p.gym_code) + "</td><td>" + esc(p.reference) + '</td><td class="n">' + fmt(p.amount) + "</td></tr>"; }).join(""); }
+  $("p-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    rpc("owner_record_payout", { p_gym: $("p-gym").value, p_amount: parseInt($("p-amt").value, 10), p_paid_on: $("p-date").value, p_reference: $("p-ref").value })
+      .then(function () { note("Payout recorded."); $("p-amt").value = ""; $("p-ref").value = ""; loadReport(); }).catch(fail);
+  });
+  $("s-csv").addEventListener("click", function () {
+    var m = $("r-month").value || darMonth(), g = $("s-gym").value;
+    rpc("owner_gym_statement", { p_gym: g, p_month: m + "-01" }).then(function (rows) {
+      var csv = "Date,Type,Reference,Amount (TSh)\n" + rows.map(function (r) { return [r.line_date, r.line_type, r.ref, r.amount].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n") + "\n";
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = g + "-" + m + "-statement.csv"; document.body.appendChild(a); a.click(); a.remove();
+      note("Statement downloaded (" + rows.length + " lines).");
+    }).catch(fail);
+  });
+
+  /* ----- review ----- */
+  function loadReview() {
+    rpc("owner_customers", { p_review: true }).then(function (rows) {
+      $("rev-list").innerHTML = rows.length ? rows.map(function (c) {
+        return '<div class="card" style="margin:.4rem 0"><strong>' + esc(c.label) + "</strong> · " + esc(c.review_note) + '<div class="row" data-c="' + esc(c.id) + '" style="margin-top:.4rem"><label>Credit which gym? <select>' +
+          '<option value="">No gym</option>' + gyms.map(function (g) { return '<option value="' + esc(g.code) + '"' + (g.code === c.credited_gym ? " selected" : "") + ">" + esc(gymName(g.code)) + "</option>"; }).join("") + '</select></label><button class="btn go">Resolve</button></div></div>';
+      }).join("") : '<p class="muted">Nothing needs review. Sales for flagged customers are held and not paid until you resolve them here.</p>';
+    }).catch(fail);
+  }
+  $("rev-list").addEventListener("click", function (e) {
+    if (e.target.tagName !== "BUTTON") return; var row = e.target.parentNode;
+    rpc("owner_resolve_review", { p_cust: row.getAttribute("data-c"), p_gym: row.querySelector("select").value || null }).then(function () { note("Resolved."); loadReview(); }).catch(fail);
+  });
+
+  /* ----- settings ----- */
+  function renderGymTable() { $("g-table").innerHTML = "<tr><th>Code</th><th>Name</th><th>Active</th></tr>" + gyms.map(function (g) { return "<tr><td>" + esc(g.code) + "</td><td>" + esc(g.name || "(no name yet)") + "</td><td>" + (g.active ? "Yes" : "No") + "</td></tr>"; }).join(""); }
+  $("fee-form").addEventListener("submit", function (e) { e.preventDefault(); rpc("owner_set_fee", { p_amount: parseInt($("fee").value, 10) }).then(function () { note("Fee saved."); }).catch(fail); });
+  $("g-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    rpc("owner_upsert_gym", { p_code: $("g-code").value, p_name: $("g-name").value, p_active: $("g-act").value === "true" })
+      .then(function () { note("Gym saved."); return rpc("owner_overview"); }).then(function (o) { gyms = o.gyms; fillGymSelects(); renderGymTable(); }).catch(fail);
+  });
+
+  /* ----- start ----- */
+  if (!URL_ || !KEY) { $("login").classList.remove("hide"); $("lerr").textContent = "Not configured yet: add the Supabase URL and public key at the top of this file."; return; }
+  loadSession();
+  if (session) { ensureFresh().then(showApp).catch(showLogin); } else showLogin();
+})();
+</script>
+</body>
+</html>
