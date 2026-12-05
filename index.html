@@ -471,6 +471,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 /* ===== Ebooks page: the architect's drafting table ===== */
 /* ---------- C9 offer (Wellness) ---------- */
 #c9 { scroll-margin-top: 6.5rem; }
+#c9 [hidden] { display: none !important; }
 .c9-grid { display: grid; gap: 1.25rem; }
 @media (min-width: 52rem) { .c9-grid { grid-template-columns: 1.1fr 1fr; align-items: start; } }
 .c9-price { display: grid; gap: .15rem; background: var(--deep); color: #fff; border-radius: .9rem; padding: 1rem 1.2rem; }
@@ -1614,6 +1615,11 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     attrib.deep = (q.get("offer") || "").toLowerCase() === "c9" || !!attrib.gym;
   })();
   var pendingDeep = attrib.deep;
+  function clearAttribution() {         // a visitor who leaves the flyer landing is an ordinary visitor
+    attrib.gym = ""; attrib.deep = false; leadRef = ""; c9Key = null;
+    try { if (location.search) history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    applyWA();
+  }
   var leadRef = "";                     // reference saved by the server when the visitor taps WhatsApp
   var c9Key = null;                   // one random key per page visit: makes retries and double taps safe
   function c9Uuid() {
@@ -1935,6 +1941,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     var h = (location.hash || "").replace("#", "");
     var deepNow = pendingDeep; pendingDeep = false;
     if (deepNow && (h === "" || h === "wellness")) h = "wellness"; else deepNow = false;
+    if (h !== "wellness" && (attrib.gym || attrib.deep || leadRef)) clearAttribution();
     var sub = SUBS[h] ? h : null;
     if (sub) h = SUBS[h];
     if (VIEWS.indexOf(h) === -1) h = "home";
@@ -1978,7 +1985,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
   function c9Post(fn, body) {
     return fetch(BACKEND.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
       method: "POST", keepalive: true,
-      headers: { "Content-Type": "application/json", apikey: BACKEND.key, Authorization: "Bearer " + BACKEND.key },
+      headers: BACKEND.key.indexOf("eyJ") === 0 ? { "Content-Type": "application/json", apikey: BACKEND.key, Authorization: "Bearer " + BACKEND.key } : { "Content-Type": "application/json", apikey: BACKEND.key },
       body: JSON.stringify(body)
     });
   }
@@ -2065,9 +2072,9 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
       var body = { p: { client_key: clientKey, name: a.name, goal: a.goal, kilos: a.kilos || null, challenge: a.challenge || null,
         challenge_note: a.challenge_note || null, question: a.question || null, gym: attrib.gym || null,
         consent: true, website: document.getElementById("c9-hp").value } };
-      c9Post("submit_inquiry", body).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      c9Post("submit_inquiry", body).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j, status: r.status }; }, function () { return { ok: false, j: null, status: r.status }; }); })
         .then(function (res) {
-          if (!res.ok || !res.j || !res.j.ok || !res.j.ref) throw new Error((res.j && res.j.error) || "save");
+          if (!res.ok || !res.j || !res.j.ok || !res.j.ref) { var er = new Error((res.j && res.j.error) || "save"); er.status = res.status; throw er; }
           leadRef = res.j.ref; applyWA();
           var text = message(a, res.j.ref), url = waUrl(text);
           last = { text: text, url: url };
@@ -2079,8 +2086,9 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
           try { window.open(url, "_blank", "noopener"); } catch (e) {}
         })
         .catch(function (e) {
+          if (window.console) console.error("C9 save failed", e);
           showErr(e && e.message === "rate" ? c9T("Too many requests right now. Try again later, or use the WhatsApp button above.", "Maombi ni mengi sana kwa sasa. Jaribu tena baadaye, au tumia kitufe cha WhatsApp hapo juu.")
-                                             : c9T("Your answers were not saved. They are still here; press the button to try again.", "Majibu hayakuhifadhiwa. Majibu yako bado yapo hapa; bonyeza kitufe kujaribu tena."));
+                                             : c9T("Your answers were not saved. They are still here; press the button to try again.", "Majibu hayakuhifadhiwa. Majibu yako bado yapo hapa; bonyeza kitufe kujaribu tena.") + " (" + ((e && e.status) ? "code " + e.status : "offline?") + ")");
           btn.textContent = c9T("Try again", "Jaribu tena"); btn.setAttribute("data-state", "retry");
         })
         .then(function () { busy = false; btn.disabled = false; if (btn.getAttribute("data-state") === "saving") { btn.setAttribute("data-state", ""); btn.innerHTML = '<span class="en">Save my answers and open WhatsApp</span><span class="sw">Hifadhi majibu na ufungue WhatsApp</span>'; } });
@@ -2141,7 +2149,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
   }
 
   /* ---------- share and YouTube ---------- */
-  function siteUrl() { return SITE_URL || location.href.split("#")[0]; }
+  function siteUrl() { return SITE_URL || (location.origin + location.pathname); }
   function pageKey(el) { var v = el && el.closest ? el.closest(".view") : null; return v ? v.id.replace("v-", "") : "home"; }
   function pageUrl(el) { var k = pageKey(el); return siteUrl() + (k === "home" ? "" : "#" + k); }
   var SHARE_TXT = {
