@@ -414,6 +414,11 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 .scard.c-emerald { border-top-color: var(--emerald); }
 .scard.c-gold { border-top-color: var(--gold); }
 .ytcard { max-width: 34rem; }
+.ytcard.has-video { max-width: 44rem; }
+.ytplayer { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin: 0 0 14px; }
+.ytplayer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ytplayer:empty { display: none; }
+.ythint { font-size: .85rem; color: var(--muted, #667); margin: -6px 0 14px; }
 /* ivory beige home hero */
 .hh { position: relative; overflow: hidden; background: linear-gradient(165deg, #FCF5DF 0%, #F6E9C9 52%, #EEDDBA 100%); }
 .hh::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 45% at 78% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 70%); pointer-events: none; }
@@ -973,7 +978,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
   </div></div>
   <div class="band"></div>
   <div class="wrap sec">
-    <div class="card ytcard"><h3><span class="en">Watch on YouTube</span><span class="sw">Tazama YouTube</span></h3><p class="en">My journey, what I'm learning and what this business is really like, on my YouTube channel.</p><p class="sw">Safari yangu, ninachojifunza na biashara hii ilivyo kweli, kwenye chaneli yangu ya YouTube.</p><div class="btns" data-yt="business"></div></div>
+    <div class="card ytcard"><h3><span class="en">Watch on YouTube</span><span class="sw">Tazama YouTube</span></h3><p class="en">My journey, what I'm learning and what this business is really like, on my YouTube channel.</p><p class="sw">Safari yangu, ninachojifunza na biashara hii ilivyo kweli, kwenye chaneli yangu ya YouTube.</p><div class="ytplayer" data-ytplay="business"></div><p class="ythint" data-ythint hidden><span class="en">Playing without sound. Tap the speaker icon on the video to hear it.</span><span class="sw">Inacheza bila sauti. Gusa alama ya spika kwenye video ili usikie.</span></p><div class="btns" data-yt="business"></div></div>
   </div>
   <div class="wrap sec">
     <div class="split">
@@ -1679,7 +1684,17 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 
   /* ---------- stories ---------- */
   var STORIES = [
-    { id: "w1", cat: "wellness", t: ["Building a simple daily routine", "Kujenga ratiba rahisi ya kila siku"], p: ["How one person started with small, steady habits.", "Jinsi mtu mmoja alivyoanza na mazoea madogo na thabiti."] },
+    { id: "w1", cat: "wellness", t: ["A family's wellness journey", "Safari ya afya ya familia moja"], p: ["A father, his family, and what they learned about caring for health.", "Baba, familia yake, na walichojifunza kuhusu kutunza afya."],
+      video: "https://youtube.com/shorts/wPgcxgcmL2o",
+      a: [
+        ["A father, and the family who supported him through a hard season of health challenges.", "Baba, na familia iliyomsaidia katika kipindi kigumu cha changamoto za kiafya."],
+        ["A difficult time. The family worked hard to find the right medical care and stayed concerned for his wellbeing.", "Kipindi kigumu. Familia ilihangaika kutafuta huduma sahihi ya matibabu na iliendelea kuwa na wasiwasi kuhusu ustawi wake."],
+        ["His overall wellbeing and quality of life.", "Ustawi wake kwa ujumla na ubora wa maisha yake."],
+        ["Alongside his medical care, the family also looked at general wellness habits.", "Pamoja na matibabu yake, familia pia ilitazama mazoea ya jumla ya afya."],
+        ["Step by step, with regular medical follow-up.", "Hatua kwa hatua, pamoja na ufuatiliaji wa mara kwa mara wa daktari."],
+        ["The family felt encouraged and hopeful as they kept supporting him.", "Familia ilitiwa moyo na kuwa na matumaini walipoendelea kumsaidia."],
+        ["Every health journey is different, and no product guarantees recovery from any condition. Never ignore changes in your health, see a doctor early, keep up regular checkups, keep healthy habits, and never replace prescribed treatment with supplements.", "Kila safari ya afya ni tofauti, na hakuna bidhaa inayohakikisha kupona hali yoyote. Usipuuze mabadiliko ya afya yako, muone daktari mapema, fanya vipimo mara kwa mara, shika mazoea mazuri ya afya, na usibadilishe matibabu uliyoandikiwa na virutubisho."]
+      ] },
     { id: "b1", cat: "business", t: ["From customer to builder", "Kutoka mteja hadi mjenzi"], p: ["Someone who first came for a product and later became curious about the business.", "Mtu aliyekuja kwa ajili ya bidhaa kisha akapendezwa na biashara."] },
     { id: "w2", cat: "wellness", t: ["More water, better sleep", "Maji zaidi, usingizi bora"], p: ["Two simple changes and what one person noticed over time.", "Mabadiliko mawili rahisi na alichoona mtu mmoja baada ya muda."] },
     { id: "b2", cat: "business", t: ["Starting from scratch", "Kuanza kutoka sifuri"], p: ["Someone with little experience, and the skills they built step by step.", "Mtu mwenye uzoefu mdogo, na ujuzi alioujenga hatua kwa hatua."] },
@@ -1688,6 +1703,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     { id: "b4", cat: "business", t: ["Growing as a person", "Kukua kama mtu"], p: ["A story where the biggest change was confidence and discipline.", "Hadithi ambayo mabadiliko makubwa yalikuwa kujiamini na nidhamu."] },
     { id: "b5", cat: "business", t: ["Building with a community", "Kujenga pamoja na jamii"], p: ["Someone who values the mentoring and team around them.", "Mtu anayethamini ushauri na timu inayomzunguka."] }
   ];
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var STEPS = [
     ["Who is the person?", "Mtu huyu ni nani?"],
     ["What were they going through?", "Alikuwa anapitia nini?"],
@@ -1702,15 +1718,21 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
     business: ["One person's experience, shared with permission. Results differ for every person. No income is promised or implied.", "Uzoefu wa mtu mmoja, unashirikiwa kwa ruhusa. Matokeo ni tofauti kwa kila mtu. Hakuna mapato yanayoahidiwa wala kudokezwa."]
   };
   function storyHTML(s) {
-    var steps = STEPS.map(function (st) {
-      return '<div><h4>' + b(st[0], st[1]) + '</h4><div class="ph">' + b("[Real answer from the person]", "[Jibu halisi la mhusika]") + '</div></div>';
+    /* A story becomes real when it has "a": seven answers, each [English, Swahili], in the order of STEPS.
+       Optional "video": a YouTube link, shown as a button. Only use stories the person approved in writing. */
+    var real = s.a && s.a.length === STEPS.length;
+    var steps = STEPS.map(function (st, i) {
+      var ans = real && s.a[i] ? '<p class="en">' + esc(s.a[i][0]) + '</p><p class="sw">' + esc(s.a[i][1] || s.a[i][0]) + '</p>'
+        : '<div class="ph">' + b("[Real answer from the person]", "[Jibu halisi la mhusika]") + '</div>';
+      return '<div><h4>' + b(st[0], st[1]) + '</h4>' + ans + '</div>';
     }).join("");
+    var vid = real && s.video ? '<a class="btn btn-line" href="' + esc(s.video) + '" target="_blank" rel="noopener">' + b("Watch their story", "Tazama hadithi yao") + '</a>' : '';
     return '<article class="story" data-cat="' + s.cat + '">' +
-      '<div class="row"><span class="tag">' + (s.cat === "wellness" ? b("Wellness", "Afya") : b("Business", "Biashara")) + '</span><span class="tag ph-tag">' + b("Placeholder", "Nafasi") + '</span></div>' +
+      '<div class="row"><span class="tag">' + (s.cat === "wellness" ? b("Wellness", "Afya") : b("Business", "Biashara")) + '</span>' + (real ? '' : '<span class="tag ph-tag">' + b("Placeholder", "Nafasi") + '</span>') + '</div>' +
       '<h3>' + b(s.t[0], s.t[1]) + '</h3><p>' + b(s.p[0], s.p[1]) + '</p>' +
       '<details><summary>' + b("Read story", "Soma hadithi") + '</summary><div class="tpl">' + steps +
       '<p class="note">' + b(DISC[s.cat][0], DISC[s.cat][1]) + '</p>' +
-      '<div class="btns"><a class="btn btn-wa" data-wa="' + (s.cat === "wellness" ? "wellness" : "business") + '" href="#">' + b("Talk to me on WhatsApp", "Ongea nami WhatsApp") + '</a></div>' +
+      '<div class="btns">' + vid + '<a class="btn btn-wa" data-wa="' + (s.cat === "wellness" ? "wellness" : "business") + '" href="#">' + b("Talk to me on WhatsApp", "Ongea nami WhatsApp") + '</a></div>' +
       '</div></details></article>';
   }
   function renderStories() {
@@ -1985,6 +2007,7 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
       if (a.getAttribute("data-nav") === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     applyWA();
+    ytAuto(h);
     if (window.updateSlider) window.updateSlider();
     var target = sub ? document.getElementById(sub === "progress" ? "progress-sec" : sub) : null;
     if (deepNow) showC9(); else if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
@@ -2134,6 +2157,27 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 
   /* ---------- links to fill in ---------- */
   var YT = { business: "https://youtube.com/@godwinvicent4695", wellness: "https://youtube.com/@slimvibes-f3x" };
+  /* Video that plays by itself on the Business page. Paste a YouTube video link or the 11-character video id.
+     Leave "" to show only the channel button. Browsers only allow automatic play when the video is muted. */
+  var YT_VIDEO = { business: "" };
+  function ytId(v) {
+    v = String(v || "").trim();
+    var m = v.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : "";
+  }
+  function ytAuto(view) {
+    document.querySelectorAll("[data-ytplay]").forEach(function (box) {
+      var key = box.getAttribute("data-ytplay"), id = ytId(YT_VIDEO[key]);
+      var card = box.closest(".ytcard"), hint = card && card.querySelector("[data-ythint]");
+      var want = id && view === key;
+      if (!want) { box.innerHTML = ""; if (card) card.classList.remove("has-video"); if (hint) hint.hidden = true; return; }
+      if (box.firstChild) return;
+      box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      if (card) card.classList.add("has-video");
+      if (hint) hint.hidden = false;
+    });
+  }
   function ytFor(el) {
     var k = el.getAttribute("data-yt");
     if (!k) { var v = el.closest(".view"); k = v && v.getAttribute("data-path") === "wellness" ? "wellness" : "business"; }
