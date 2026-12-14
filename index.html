@@ -413,6 +413,18 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
 .scard p { margin: 0; font-size: .92rem; color: var(--muted); }
 .scard.c-emerald { border-top-color: var(--emerald); }
 .scard.c-gold { border-top-color: var(--gold); }
+.gguides { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.gcard { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: .9rem; padding: 1rem 1.1rem; display: grid; gap: .4rem; align-content: start; min-width: 0; }
+.gcard h3 { font: 700 1.05rem var(--font-display); }
+.gcard p { color: var(--muted); font-size: .93rem; }
+.gcard .btn { justify-self: start; margin-top: .3rem; }
+.gmodal { position: fixed; inset: 0; z-index: 100; background: var(--surface, #fff); display: flex; flex-direction: column; }
+.gmodal[hidden] { display: none; }
+.gm-bar { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .6rem 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.gm-bar strong { font-size: .95rem; min-width: 0; flex: 1 1 10rem; }
+.gm-act { display: flex; gap: .5rem; flex-wrap: wrap; }
+.gmodal iframe { flex: 1; width: 100%; border: 0; background: #f4f0e7; }
+body.gm-open { overflow: hidden; }
 .ytcard { max-width: 34rem; }
 .ytcard.has-video { max-width: 44rem; }
 .ytplayer { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; margin: 0 0 14px; }
@@ -928,6 +940,22 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
       </div>
       <div data-form></div>
     </div>
+  </div>
+  <div class="wrap sec" id="guides">
+    <div class="stack-lg">
+      <div class="stack">
+        <h2><span class="en">Free guides</span><span class="sw">Miongozo ya bure</span></h2>
+        <p class="en">Short, practical guides you can read right here. No download and no sign-up. They are written in Swahili.</p>
+        <p class="sw">Miongozo mifupi ya vitendo unayoweza kusoma hapa hapa. Hakuna kupakua wala kujisajili.</p>
+      </div>
+      <div class="gguides"><article class="gcard"><span class="tag">Vol 02</span><h3>Wanga na Sukari</h3><p class="en">Carbs and sugar: what they do and how to plan your plate</p><p class="sw">Nini wanga na sukari hufanya mwilini na jinsi ya kupanga sahani yako.</p><button type="button" class="btn btn-accent" data-guide="02" data-gt="Wanga na Sukari"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 03</span><h3>Makosa 15 yanayokwamisha safari ya kupunguza uzito</h3><p class="en">15 common mistakes that slow your weight journey</p><p class="sw">Makosa ya kila siku na hatua ndogo ya kuyarekebisha.</p><button type="button" class="btn btn-accent" data-guide="03" data-gt="Makosa 15 yanayokwamisha safari ya kupunguza uzito"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 04</span><h3>Ratiba ya chakula ya siku 7</h3><p class="en">A 7-day meal routine using everyday foods</p><p class="sw">Wiki moja ya milo ya kawaida ili uamue mapema.</p><button type="button" class="btn btn-accent" data-guide="04" data-gt="Ratiba ya chakula ya siku 7"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 05</span><h3>Siri ya kupunguza kitambi</h3><p class="en">What to know about belly fat, exercise and waist measuring</p><p class="sw">Mafuta ya tumboni, mazoezi na kipimo cha kiuno.</p><button type="button" class="btn btn-accent" data-guide="05" data-gt="Siri ya kupunguza kitambi"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 06</span><h3>Kudhibiti njaa na hamu ya kula</h3><p class="en">Managing hunger and cravings</p><p class="sw">Njaa na hamu ya kula si kitu kimoja.</p><button type="button" class="btn btn-accent" data-guide="06" data-gt="Kudhibiti njaa na hamu ya kula"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 07</span><h3>Kwa nini uzito umesimama?</h3><p class="en">Why your weight has stopped changing</p><p class="sw">Jinsi ya kuangalia mwenendo wa wiki kadhaa.</p><button type="button" class="btn btn-accent" data-guide="07" data-gt="Kwa nini uzito umesimama?"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 08</span><h3>Afya ya mfumo wa chakula</h3><p class="en">Digestive health and weight</p><p class="sw">Kujaa tumbo, nyuzinyuzi na wakati wa kumwona mtaalamu.</p><button type="button" class="btn btn-accent" data-guide="08" data-gt="Afya ya mfumo wa chakula"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 09</span><h3>Changamoto ya siku 21</h3><p class="en">A 21-day habit challenge</p><p class="sw">Anza na tabia moja ndogo, ukiwa na kalenda ya tiki.</p><button type="button" class="btn btn-accent" data-guide="09" data-gt="Changamoto ya siku 21"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article><article class="gcard"><span class="tag">Vol 10</span><h3>Usirudi ulipotoka</h3><p class="en">Keeping your habits after reaching your goal</p><p class="sw">Mpango wa kudumisha tabia baada ya kufikia lengo.</p><button type="button" class="btn btn-accent" data-guide="10" data-gt="Usirudi ulipotoka"><span class="en">Read here</span><span class="sw">Soma hapa</span></button></article></div>
+      <p class="small en">General education, not medical advice. If you have a health condition or take medication, talk to a health professional before big changes to what you eat.</p>
+      <p class="small sw">Elimu ya jumla, si ushauri wa kitabibu. Ukiwa na hali ya kiafya au unatumia dawa, zungumza na mtaalamu wa afya kabla ya mabadiliko makubwa ya ulaji.</p>
+    </div>
+  </div>
+  <div class="gmodal" id="gmodal" hidden role="dialog" aria-modal="true" aria-labelledby="gm-title">
+    <div class="gm-bar"><strong id="gm-title"></strong><span class="gm-act"><a id="gm-open" class="btn btn-line" target="_blank" rel="noopener" href="#"><span class="en">Open full page</span><span class="sw">Fungua ukurasa mzima</span></a><button type="button" class="btn btn-accent" id="gm-close"><span class="en">Close</span><span class="sw">Funga</span></button></span></div>
+    <iframe id="gm-frame" title="Guide" loading="lazy"></iframe>
   </div>
   <div class="wrap sec">
     <div class="stack">
@@ -1756,6 +1784,26 @@ h1.script-h1::after { content: ""; display: block; width: 6rem; height: 3px; bac
       });
     });
   });
+
+  /* ---------- free guides reader ---------- */
+  (function () {
+    var m = document.getElementById("gmodal"), f = document.getElementById("gm-frame"), last = null;
+    if (!m) return;
+    function close() { m.hidden = true; f.removeAttribute("src"); document.body.classList.remove("gm-open"); if (last) last.focus(); }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-guide]") : null;
+      if (!t) return;
+      var url = "guides/vol-" + t.getAttribute("data-guide") + ".html";
+      last = t;
+      document.getElementById("gm-title").textContent = "Vol " + t.getAttribute("data-guide") + " · " + t.getAttribute("data-gt");
+      document.getElementById("gm-open").href = url;
+      f.src = url; m.hidden = false; document.body.classList.add("gm-open");
+      document.getElementById("gm-close").focus();
+    });
+    document.getElementById("gm-close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
+    window.addEventListener("hashchange", function () { if (!m.hidden) close(); });
+  })();
 
   /* ---------- lead forms (demo only, nothing is sent) ---------- */
   var formN = 0;
