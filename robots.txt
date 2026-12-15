@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /gv-owner-k7q4x/
+Sitemap: https://godwyn-10.github.io/sitemap.xml
